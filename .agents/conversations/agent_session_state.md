@@ -4,9 +4,9 @@
 - **Target**: `aarch64-linux-android` (arm64-v8a) for Termux
 - **Upstream Synced**: `v1.1.0` (`9991542cc` on `1jehuang/jcode` `master`)
 - **Workflow**: `.github/workflows/android-release.yml`
-- **Latest Successful Run**: Run 12 (`44483022870`) (pre-v1.1.0); updating to v1.1.0 via GitHub Actions
-- **Artifact**: `jcode-arm64-v8a`
-- **Status**: Synced to upstream v1.1.0, building via GitHub Actions
+- **Latest Successful Run**: Run 20 (`45090329862`) — `success` on commit `35933244a`
+- **Artifact**: `jcode-arm64-v8a` (zip artifact size: 37.80 MB / `37,802,612` bytes, SHA-256 `7d4183c12c1bd767641fd30fdcc44ba63e534fffbc0f2ce1407b9bbcb772dc65`, ID `14781378075`)
+- **Status**: Completed & Verified (`v1.1.0`)
 
 ## Problem & Solution Log:
 
@@ -44,3 +44,10 @@
 8. **Local Build Cleanup**:
    - Cleaned intermediate build artifacts (`target/`, `dist/`, `job.log`).
    - Reclaimed ~12.5 GB disk space while preserving source code and config.
+
+9. **Upstream v1.1.0 Sync & GitHub Actions Build (2026-11-23)**:
+   - Fetched `upstream` (`https://github.com/1jehuang/jcode.git`) and merged `upstream/master` (`9991542cc`, tag `v1.1.0`) using `--allow-unrelated-histories -X theirs` (fork root commit `cf4903bf6` had no common git ancestor with upstream history).
+   - Removed upstream `Cargo.lock` (gitignored on fork) and `crates/jcode-app-core/src/server/swarm_cascade_tests.rs` (deleted upstream in `598bc8eda`), and resolved mode-only conflicts on `scripts/` and `tests/`.
+   - Preserved all Android fork patches: `Cargo.toml` (`ratatui = "=0.30.0"`, `release-lto` size optimizations, `arboard` vendor patch), `.cargo/config.toml`, `.gitignore`, `crates/jcode-codemode/` (`android` target guard), `crates/jcode-notify-email/Cargo.toml` (`rustls-tls`), `vendor/ratatui-jcode/` (`0.1.2` / `0.3.2`), `vendor/arboard/`, and `.github/workflows/android-release.yml`.
+   - Verified `cargo tree --target aarch64-linux-android` resolved cleanly and pushed `35933244a` to `origin/master`.
+   - GitHub Actions Run 20 (`45090329862`) compiled `jcode` v1.1.0 for `aarch64-linux-android` and uploaded artifact `jcode-arm64-v8a` (ID `14781378075`, 37.80 MB).
