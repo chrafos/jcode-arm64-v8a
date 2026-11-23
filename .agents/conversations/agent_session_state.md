@@ -1,11 +1,12 @@
 # Session State: Android arm64 Build
 
-- **Date**: 2026-11-19
+- **Date**: 2026-11-23
 - **Target**: `aarch64-linux-android` (arm64-v8a) for Termux
+- **Upstream Synced**: `v1.1.0` (`9991542cc` on `1jehuang/jcode` `master`)
 - **Workflow**: `.github/workflows/android-release.yml`
-- **Latest Successful Run**: Run 12 (`44483022870`)
-- **Artifact**: `jcode-arm64-v8a` (zip artifact size: 37.36 MB, decompressed ~80 MB)
-- **Status**: Completed & Verified
+- **Latest Successful Run**: Run 12 (`44483022870`) (pre-v1.1.0); updating to v1.1.0 via GitHub Actions
+- **Artifact**: `jcode-arm64-v8a`
+- **Status**: Synced to upstream v1.1.0, building via GitHub Actions
 
 ## Problem & Solution Log:
 
