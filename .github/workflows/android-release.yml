@@ -105,6 +105,7 @@ jobs:
           sudo apt-get install -y clang llvm libclang-dev
 
       - name: Build Jcode arm64
+        shell: bash
         run: |
           set -euxo pipefail
           TOOLCHAIN="${ANDROID_NDK_HOME:-}/toolchains/llvm/prebuilt/linux-x86_64"
@@ -121,6 +122,15 @@ jobs:
           export CARGO_BUILD_RUSTC_WRAPPER=""
           export LIBCLANG_PATH=/usr/lib/llvm-18/lib:/usr/lib/llvm-16/lib:/usr/lib/llvm-14/lib
           export BINDGEN_EXTRA_CLANG_ARGS="--target=aarch64-linux-android24"
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            RELEASE_TAG="${{ github.ref_name }}"
+          else
+            UPSTREAM_VERSION="v$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
+            RELEASE_TAG="$UPSTREAM_VERSION"
+          fi
+          echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
+          export JCODE_RELEASE_BUILD=1
+          export JCODE_BUILD_SEMVER="$RELEASE_TAG"
 
           echo "Cargo version:"
           cargo --version
@@ -146,8 +156,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'latest' }}
-          name: Jcode Android ARM64 (${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'latest' }})
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ env.RELEASE_TAG }}
           files: dist/jcode-arm64-v8a.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
