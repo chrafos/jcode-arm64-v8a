@@ -64,7 +64,29 @@ jobs:
           else
             # Re-ensure fork's Android-specific patches stay intact even on clean auto-merge
             git rm -f Cargo.lock 2>/dev/null || true
+            if ! git diff --cached --quiet; then
+              git commit --no-edit -m "chore: auto-sync upstream $UPSTREAM_BRANCH (keep Android patches)" || true
+            fi
           fi
+          # Restore Android Cargo.toml / patch guards if upstream modified them cleanly
+          if ! grep -q 'arboard = { path = "vendor/arboard" }' Cargo.toml; then
+            python3 - << 'PY'
+          with open("Cargo.toml", "r", encoding="utf-8") as f:
+              txt = f.read()
+          marker = "[patch.crates-io]"
+          line = 'arboard = { path = "vendor/arboard" }'
+          if marker in txt and line not in txt:
+              txt = txt.replace(marker, f"{marker}\n{line}", 1)
+          elif line not in txt:
+              txt += f"\n[patch.crates-io]\n{line}\n"
+          with open("Cargo.toml", "w", encoding="utf-8") as f:
+              f.write(txt)
+          PY
+            git add Cargo.toml
+            git commit --no-edit -m "chore: restore Android Cargo.toml patch" || true
+          fi
+          # Persist merged upstream + Android patches back to origin master on scheduled sync
+          git push origin HEAD:master || true
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
