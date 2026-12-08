@@ -6,8 +6,8 @@
 - **Workflow**: `.github/workflows/android-release.yml`
 - **Latest Successful Run**: Run `48146083243` — `success` on commit `f033f88e6`
 - **Version Naming**: Matches upstream `Cargo.toml` (`v1.5.0`, `JCODE_RELEASE_BUILD=1`, `JCODE_BUILD_SEMVER=vX.Y.Z`, release tag/title `vX.Y.Z`) without altering existing GitHub tags (`5d55618a8` `[skip ci]`)
-- **Artifact**: `jcode-arm64-v8a` (artifact size: `39.26 MB` containing `jcode` + `install.sh`; zip release created on `schedule` / `workflow_dispatch` / `v*` tag runs)
-- **Status**: Completed & Verified (`v1.5.0`)
+- **Artifact**: `jcode-arm64-v8a` (artifact size: `39.26 MB` containing `jcode` + `install.sh`; zip release created on `schedule` / `workflow_dispatch` / `v*` tag runs using upstream `vX.Y.Z` tag/name)
+- **Status**: Completed & Verified on Termux (`v1.5.0`)
 
 ## Problem & Solution Log:
 
@@ -65,4 +65,9 @@
 11. **Scheduled Sync Hardening & Termux Installer Bundle (2026-12-09)**:
    - Hardened `.github/workflows/android-release.yml` scheduled/dispatch upstream sync (`a0e1410ce`) to commit `Cargo.lock` removal after clean merges, restore `arboard = { path = "vendor/arboard" }` in `Cargo.toml` if overwritten, and push merged state back to `origin/master`.
    - Added `scripts/install_termux.sh` and updated `.github/workflows/android-release.yml` (`f033f88e6`) to package `jcode` + `install.sh` inside `dist/jcode-arm64-v8a.zip` (and keep `scripts/install_termux.sh` in `--ours` conflict checkout list).
-   - GitHub Actions run `48146083243` succeeded on `f033f88e6` (`39.26 MB` artifact `jcode-arm64-v8a`); GitHub Release `latest` is not published yet because `Create GitHub Release` only runs on `schedule`, `workflow_dispatch`, or `v*` tags (pending manual `workflow_dispatch` if immediate release needed).
+   - GitHub Actions run `48146083243` succeeded on `f033f88e6` (`39.26 MB` artifact `jcode-arm64-v8a`).
+
+12. **Upstream Version Naming Alignment & Termux Verification (2026-12-09)**:
+   - Updated `.github/workflows/android-release.yml` (`5d55618a8` `[skip ci]`) to export `JCODE_RELEASE_BUILD=1` and `JCODE_BUILD_SEMVER=v<Cargo.toml version>`, and publish GitHub Releases using `tag_name: vX.Y.Z` and `name: vX.Y.Z` matching upstream `1jehuang/jcode` without altering existing repo tags.
+   - Confirmed Termux install of run `48146083243` artifact succeeded after extracting into `$HOME`, setting `chmod +x jcode install.sh`, and running `sh install.sh` (avoids `/sdcard` `noexec` permission denied).
+   - Pending (deferred by user): trigger build/release on next sync or add `github.repository == '1jehuang/jcode'` guard to `.github/workflows/ci.yml`.
