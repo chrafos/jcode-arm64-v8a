@@ -1,12 +1,12 @@
 # Session State: Android arm64 Build
 
-- **Date**: 2026-11-23
+- **Date**: 2026-12-09
 - **Target**: `aarch64-linux-android` (arm64-v8a) for Termux
-- **Upstream Synced**: `v1.1.0` (`9991542cc` on `1jehuang/jcode` `master`)
+- **Upstream Synced**: `v1.5.0` (`43f7e2e9a` on `1jehuang/jcode` `master`)
 - **Workflow**: `.github/workflows/android-release.yml`
-- **Latest Successful Run**: Run 20 (`45090329862`) — `success` on commit `35933244a`
-- **Artifact**: `jcode-arm64-v8a` (zip artifact size: 37.80 MB / `37,802,612` bytes, SHA-256 `7d4183c12c1bd767641fd30fdcc44ba63e534fffbc0f2ce1407b9bbcb772dc65`, ID `14781378075`)
-- **Status**: Completed & Verified (`v1.1.0`)
+- **Latest Successful Run**: Run 23 (`48141767667`) — `success` on commit `fde85a5bc`
+- **Artifact**: `jcode-arm64-v8a` (zip artifact size: `37.4 MB`, SHA-256 `9a2876a4dc2fd8ed7b69625e5df6ed9c675ae17c822044ef06fd165e5ba46a56`)
+- **Status**: Completed & Verified (`v1.5.0`)
 
 ## Problem & Solution Log:
 
@@ -51,3 +51,12 @@
    - Preserved all Android fork patches: `Cargo.toml` (`ratatui = "=0.30.0"`, `release-lto` size optimizations, `arboard` vendor patch), `.cargo/config.toml`, `.gitignore`, `crates/jcode-codemode/` (`android` target guard), `crates/jcode-notify-email/Cargo.toml` (`rustls-tls`), `vendor/ratatui-jcode/` (`0.1.2` / `0.3.2`), `vendor/arboard/`, and `.github/workflows/android-release.yml`.
    - Verified `cargo tree --target aarch64-linux-android` resolved cleanly and pushed `35933244a` to `origin/master`.
    - GitHub Actions Run 20 (`45090329862`) compiled `jcode` v1.1.0 for `aarch64-linux-android` and uploaded artifact `jcode-arm64-v8a` (ID `14781378075`, 37.80 MB).
+
+10. **Upstream v1.5.0 Sync & Cron Workflow Fix (2026-12-09)**:
+   - Merged `upstream/master` (`43f7e2e9a`, `v1.5.0-1-g43f7e2e9a`) into fork `master`, kept `Cargo.lock` removed and all Android fork patches intact.
+   - Added Android `loadavg_1m()` implementation in `crates/jcode-sys/src/unix_io.rs` reading `/proc/loadavg` because bionic `libc` lacks `getloadavg`.
+   - Fixed failing fork cron workflows:
+     - `.github/workflows/cloud-acceptance.yml`: added `if: github.repository == '1jehuang/jcode'` to skip daily scheduled upstream acceptance runs on fork.
+     - `.github/workflows/freebsd-smoke.yml`: added `if: github.repository == '1jehuang/jcode'` to skip weekly FreeBSD VM smoke runs on fork.
+     - `.github/workflows/android-release.yml`: fixed upstream merge conflict handling (`-X theirs` with explicit `--ours` checkout for Android patches and `Cargo.lock` removal), cleared `CARGO_BUILD_RUSTC_WRAPPER`, scoped run pruning to `.github/workflows/android-release.yml`, and enabled `Create GitHub Release` on `schedule` runs using tag `latest`.
+   - Pushed `fde85a5bc` to `origin/master` (`chrafos/jcode-arm64-v8a`). GitHub Actions Run 23 (`48141767667`) succeeded in 14m 58s and uploaded artifact `jcode-arm64-v8a` (37.4 MB).
