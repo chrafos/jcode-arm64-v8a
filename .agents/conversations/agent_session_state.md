@@ -5,6 +5,7 @@
 - **Upstream Synced**: `v1.5.0` (`43f7e2e9a` on `1jehuang/jcode` `master`)
 - **Workflow**: `.github/workflows/android-release.yml`
 - **Latest Successful Run**: Run `48146083243` — `success` on commit `f033f88e6`
+- **Version Naming**: Matches upstream `Cargo.toml` (`v1.5.0`, `JCODE_RELEASE_BUILD=1`, `JCODE_BUILD_SEMVER=vX.Y.Z`, release tag/title `vX.Y.Z`) without altering existing GitHub tags (`5d55618a8` `[skip ci]`)
 - **Artifact**: `jcode-arm64-v8a` (artifact size: `39.26 MB` containing `jcode` + `install.sh`; zip release created on `schedule` / `workflow_dispatch` / `v*` tag runs)
 - **Status**: Completed & Verified (`v1.5.0`)
 
