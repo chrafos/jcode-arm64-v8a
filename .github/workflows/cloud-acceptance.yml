@@ -51,6 +51,7 @@ env:
 
 jobs:
   acceptance:
+    if: github.repository == '1jehuang/jcode'
     name: Linux cloud handoff acceptance
     runs-on: ubuntu-24.04
     timeout-minutes: 120

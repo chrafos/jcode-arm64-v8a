@@ -38,6 +38,7 @@ concurrency:
 
 jobs:
   smoke:
+    if: github.repository == '1jehuang/jcode'
     name: FreeBSD Smoke (x86_64)
     runs-on: ubuntu-latest
     timeout-minutes: 120
