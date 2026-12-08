@@ -4,8 +4,8 @@
 - **Target**: `aarch64-linux-android` (arm64-v8a) for Termux
 - **Upstream Synced**: `v1.5.0` (`43f7e2e9a` on `1jehuang/jcode` `master`)
 - **Workflow**: `.github/workflows/android-release.yml`
-- **Latest Successful Run**: Run 23 (`48141767667`) — `success` on commit `fde85a5bc`
-- **Artifact**: `jcode-arm64-v8a` (zip artifact size: `37.4 MB`, SHA-256 `9a2876a4dc2fd8ed7b69625e5df6ed9c675ae17c822044ef06fd165e5ba46a56`)
+- **Latest Successful Run**: Run `48146083243` — `success` on commit `f033f88e6`
+- **Artifact**: `jcode-arm64-v8a` (artifact size: `39.26 MB` containing `jcode` + `install.sh`; zip release created on `schedule` / `workflow_dispatch` / `v*` tag runs)
 - **Status**: Completed & Verified (`v1.5.0`)
 
 ## Problem & Solution Log:
@@ -60,3 +60,8 @@
      - `.github/workflows/freebsd-smoke.yml`: added `if: github.repository == '1jehuang/jcode'` to skip weekly FreeBSD VM smoke runs on fork.
      - `.github/workflows/android-release.yml`: fixed upstream merge conflict handling (`-X theirs` with explicit `--ours` checkout for Android patches and `Cargo.lock` removal), cleared `CARGO_BUILD_RUSTC_WRAPPER`, scoped run pruning to `.github/workflows/android-release.yml`, and enabled `Create GitHub Release` on `schedule` runs using tag `latest`.
    - Pushed `fde85a5bc` to `origin/master` (`chrafos/jcode-arm64-v8a`). GitHub Actions Run 23 (`48141767667`) succeeded in 14m 58s and uploaded artifact `jcode-arm64-v8a` (37.4 MB).
+
+11. **Scheduled Sync Hardening & Termux Installer Bundle (2026-12-09)**:
+   - Hardened `.github/workflows/android-release.yml` scheduled/dispatch upstream sync (`a0e1410ce`) to commit `Cargo.lock` removal after clean merges, restore `arboard = { path = "vendor/arboard" }` in `Cargo.toml` if overwritten, and push merged state back to `origin/master`.
+   - Added `scripts/install_termux.sh` and updated `.github/workflows/android-release.yml` (`f033f88e6`) to package `jcode` + `install.sh` inside `dist/jcode-arm64-v8a.zip` (and keep `scripts/install_termux.sh` in `--ours` conflict checkout list).
+   - GitHub Actions run `48146083243` succeeded on `f033f88e6` (`39.26 MB` artifact `jcode-arm64-v8a`); GitHub Release `latest` is not published yet because `Create GitHub Release` only runs on `schedule`, `workflow_dispatch`, or `v*` tags (pending manual `workflow_dispatch` if immediate release needed).
