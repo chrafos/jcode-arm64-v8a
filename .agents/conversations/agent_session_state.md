@@ -11,9 +11,9 @@
 
 ## Problem & Solution Log:
 
-1. **GitHub MCP Authentication**:
-   - Token configured in `C:\Users\mocri\.jcode\mcp.json` under `github` server env (`GITHUB_PERSONAL_ACCESS_TOKEN`).
-   - GitHub MCP tools operational.
+1. **GitHub Authentication & Git Push**:
+   - Windows Git (`C:\Program Files\Git\cmd\git.exe`) handles HTTPS push via Windows Git Credential Manager (`msys2` git lacks credential manager on `PATH`).
+   - `.jcode/mcp.json` no longer has a `github` MCP server configured (active MCPs: `jcodemunch`, `fastsh`, `jcode-extras`, `browser`, `context7`).
 
 2. **Upstream Sync Overwrite Loop**:
    - Step 3 was running `git merge upstream/master -X ours` on every push, overwriting patches.
@@ -70,4 +70,5 @@
 12. **Upstream Version Naming Alignment & Termux Verification (2026-12-09)**:
    - Updated `.github/workflows/android-release.yml` (`5d55618a8` `[skip ci]`) to export `JCODE_RELEASE_BUILD=1` and `JCODE_BUILD_SEMVER=v<Cargo.toml version>`, and publish GitHub Releases using `tag_name: vX.Y.Z` and `name: vX.Y.Z` matching upstream `1jehuang/jcode` without altering existing repo tags.
    - Confirmed Termux install of run `48146083243` artifact succeeded after extracting into `$HOME`, setting `chmod +x jcode install.sh`, and running `sh install.sh` (avoids `/sdcard` `noexec` permission denied).
-   - Pending (deferred by user): trigger build/release on next sync or add `github.repository == '1jehuang/jcode'` guard to `.github/workflows/ci.yml`.
+   - Exact Termux install one-liner for CI artifact zip: `mkdir -p ~/jcode-tmp && unzip /sdcard/Download/jcode-arm64-v8a.zip -d ~/jcode-tmp && cd ~/jcode-tmp && chmod +x jcode install.sh && sh install.sh` (note: `upload-artifact@v4` strips `+x` bit when downloading workflow artifact zip).
+   - Pending (deferred by user): trigger build/release on next sync (`schedule` / `workflow_dispatch`, no manual CI trigger now) or add `github.repository == '1jehuang/jcode'` guard to `.github/workflows/ci.yml` to silence red desktop CI checks on fork pushes.
